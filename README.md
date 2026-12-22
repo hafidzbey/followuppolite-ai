@@ -6,7 +6,6 @@
 <p align="center"><strong>Every call, followed up politely. On time.</strong></p>
 <p align="center">
   <img alt="Status" src="https://img.shields.io/badge/status-prototype%20wave%202-1D4ED8">
-  <img alt="Founder" src="https://img.shields.io/badge/founder-Abdulloh%20Hafidz-111827">
 </p>
 
 ## Status
@@ -76,10 +75,7 @@ Prinsip: rahasia hanya lewat environment variables (lihat `.env.example`, tanpa 
 | Tipografi | Headline: Inter tebal. Body: Inter. Email draft preview memakai serif ringan agar terasa seperti surat. |
 | Voice/tone | English-first, warm and professional. Polite is the product: specific, grateful, never pushy. |
 
-## Founder
-
-Dibangun oleh **Abdulloh Hafidz** (Hafidz Dev) — full-stack developer & SEO dari Indonesia.
-Portfolio: [abdullohhafidz.web.id](https://abdullohhafidz.web.id)
+## Prinsip
 
 Produk ini bagian dari portofolio 10 produk yang dibangun bertahap dengan prinsip:
 produk benar-benar dipakai user nyata dulu, baru fitur dan credit menyusul.
