@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="200" viewBox="0 0 720 200" role="img" aria-label="FollowUpPolite AI logo">
+  <rect width="720" height="200" rx="28" fill="#1D4ED8"/>
+  <g transform="translate(18 20)"><rect x="24" y="46" width="112" height="72" rx="14" fill="#FFFFFF"/><path d="M30 56 L80 94 L130 56" fill="none" stroke="#1D4ED8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="122" cy="42" r="16" fill="#34D399"/><path d="M114 42 l6 6 11 -12" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <text x="196" y="96" font-family="Inter, 'Plus Jakarta Sans', Arial, sans-serif" font-size="38" font-weight="800" fill="#FFFFFF">FollowUpPolite AI</text>
+  <text x="198" y="136" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="500" fill="#34D399">Every call, followed up politely. On time.</text>
+</svg>
