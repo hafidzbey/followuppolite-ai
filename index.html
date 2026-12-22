@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FollowUpPolite AI — Prototype: call notes to a polite follow-up</title>
+<style>
+  :root{
+    --ink:#161a2e; --ink2:#3c4260; --muted:#6b7194; --bg:#f5f6fb; --paper:#ffffff;
+    --line:#e2e4f2; --indigo:#4f46e5; --indigo-dark:#3b34c4; --indigo-soft:#eef0ff;
+    --coral:#ff6b57; --coral-soft:#fff0ed; --amber:#b45309; --amber-soft:#fff7e6;
+    --radius:18px; --shadow:0 14px 34px rgba(22,26,46,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+  /* HEADER / HERO */
+  header{background:linear-gradient(180deg,#ffffff 0%,#f5f6fb 100%);border-bottom:1px solid var(--line)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px 0 0}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em}
+  .logo-mark{width:38px;height:38px;border-radius:11px;background:var(--indigo);display:grid;place-items:center;flex:none}
+  .logo-mark svg{width:21px;height:21px}
+  .logo .ai{color:var(--coral)}
+  .badge-demo{background:var(--coral-soft);color:#c23a28;border:1px solid #ffc9bf;font-weight:800;font-size:12px;letter-spacing:.06em;padding:7px 12px;border-radius:999px;text-transform:uppercase}
+  .hero{padding:40px 0 42px;max-width:820px}
+  .kicker{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--indigo);margin-bottom:14px}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(36px,6.4vw,62px);line-height:1.08;letter-spacing:-.015em}
+  h1 em{font-style:italic;color:var(--indigo)}
+  h1 .dot{color:var(--coral)}
+  .hero-sub{margin-top:18px;font-size:clamp(16px,2.3vw,19px);color:var(--ink2);max-width:680px}
+  .hero-points{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px;list-style:none}
+  .hero-points li{background:#fff;border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--ink2)}
+  .hero-points b{color:var(--coral)}
+  .honest{margin-top:24px;background:var(--amber-soft);border:1px solid #f3d9a4;color:#7c4a03;border-radius:14px;padding:14px 16px;font-size:14px;max-width:760px}
+  .honest b{color:var(--amber)}
+  /* APP */
+  main{padding:32px 0 64px}
+  .grid{display:grid;grid-template-columns:1fr;gap:22px}
+  @media(min-width:940px){.grid{grid-template-columns:1fr 1fr;align-items:start}.col-output{position:sticky;top:20px}}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+  .card + .card{margin-top:22px}
+  .step-tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--indigo)}
+  .step-tag .n{width:24px;height:24px;border-radius:50%;background:var(--indigo);color:#fff;display:grid;place-items:center;font-size:13px}
+  h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:26px;letter-spacing:-.01em;margin:10px 0 6px}
+  h3{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:20px 0 9px;display:flex;align-items:center;gap:8px}
+  h3:first-of-type{margin-top:6px}
+  h3 .count{background:var(--indigo-soft);color:var(--indigo);border-radius:999px;padding:1px 9px;font-size:12px;letter-spacing:0}
+  .hint{color:var(--muted);font-size:14px;margin-bottom:16px}
+  .examples{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip{border:1.5px solid var(--indigo);background:#fff;color:var(--indigo);font-weight:700;font-size:14px;padding:10px 14px;border-radius:999px;cursor:pointer;min-height:44px;font-family:inherit}
+  .chip:hover,.chip.active{background:var(--indigo);color:#fff}
+  textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:14px;font:inherit;font-size:16px;background:#fff;resize:vertical;color:var(--ink)}
+  #transcript{min-height:220px;line-height:1.6}
+  #draft{min-height:340px;line-height:1.65;font-size:15.5px;background:#fcfcff}
+  textarea:focus,input:focus{outline:3px solid rgba(79,70,229,.28);border-color:var(--indigo)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:800;border-radius:14px;min-height:52px;padding:14px 20px;font-size:16px}
+  .btn-primary{background:var(--indigo);color:#fff;width:100%;margin-top:14px}
+  .btn-primary:hover{background:var(--indigo-dark)}
+  .btn-coral{background:var(--coral);color:#fff}
+  .btn-coral:hover{background:#ef5741}
+  .btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink);min-height:48px;font-size:15px}
+  .btn-ghost:hover{border-color:var(--indigo);color:var(--indigo)}
+  .parse-note{font-size:13px;color:var(--muted);margin-top:10px;min-height:20px}
+  .fields{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:6px}
+  @media(min-width:560px){.fields{grid-template-columns:1fr 1fr}}
+  label.flabel{display:block;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+  input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  ul.clean{list-style:none}
+  ul.clean li{position:relative;padding:9px 34px 9px 22px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-size:15px;background:#fff;overflow-wrap:break-word}
+  ul.clean li::before{content:"";position:absolute;left:10px;top:17px;width:6px;height:6px;border-radius:50%;background:var(--coral)}
+  ul.decisions li{background:var(--indigo-soft);border-color:#d6d9fb}
+  ul.decisions li::before{background:var(--indigo)}
+  .del{position:absolute;right:5px;top:5px;width:30px;height:30px;border:0;background:transparent;cursor:pointer;font-size:15px;color:var(--muted);border-radius:8px}
+  .del:hover{color:#c23a28;background:var(--coral-soft)}
+  .action-row{display:grid;grid-template-columns:1fr;gap:2px;border:1px solid var(--line);border-radius:12px;padding:11px 36px 11px 14px;margin-bottom:8px;position:relative;background:#fff}
+  .action-task{font-weight:650;font-size:15px;overflow-wrap:break-word}
+  .action-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+  .pill{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+  .pill.owner{background:var(--indigo);color:#fff}
+  .pill.due{background:var(--coral-soft);color:#c23a28}
+  .pill.nodue{background:#f1f2f8;color:var(--muted)}
+  .empty{color:var(--muted);font-size:14px;border:1.5px dashed var(--line);border-radius:12px;padding:13px 14px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .actions .btn{margin-top:0}
+  .regen{width:100%;margin-top:10px}
+  .draft-note{font-size:13px;color:var(--muted);margin-top:9px;min-height:19px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;font-weight:700;padding:13px 20px;border-radius:999px;transition:transform .25s,opacity .25s;z-index:50;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+  .toast.show{transform:translate(-50%,0);opacity:1}
+  footer{padding:0 0 44px;color:var(--muted);font-size:13px}
+  .foot-card{border:1.5px dashed #c9cdea;border-radius:16px;padding:18px;background:#fff}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="logo">
+        <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="#fff" stroke-width="2"/><path d="m4 7 8 6 8-6" stroke="#ffb3a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>FollowUpPolite <span class="ai">AI</span></span>
+      </div>
+      <span class="badge-demo">Prototype demo</span>
+    </div>
+    <div class="hero">
+      <p class="kicker">For freelancers &amp; small agencies</p>
+      <h1>Great call. Now send the follow-up <em>before the momentum fades</em><span class="dot">.</span></h1>
+      <p class="hero-sub">Paste your call transcript or notes. FollowUpPolite pulls out the key points, the decisions, and who owes what by when — then drafts a polite follow-up email you can edit, copy, and send.</p>
+      <ul class="hero-points">
+        <li><b>1</b> paste the transcript</li>
+        <li><b>2</b> check decisions &amp; owners</li>
+        <li><b>3</b> copy the follow-up email</li>
+      </ul>
+      <p class="honest"><b>Honest about this demo:</b> what runs on this page is a prototype transcript parser in your browser. Real call recording and transcription are <b>not connected yet</b>, there is no account or sending, and <b>no data leaves your browser</b>. “FollowUpPolite AI” is a working title.</p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <div>
+      <section class="card" aria-label="Step 1 transcript">
+        <span class="step-tag"><span class="n">1</span> Call transcript</span>
+        <h2>Paste the call, or try an example</h2>
+        <p class="hint">Speaker labels help (“Alex: …”), but plain notes work too. Decisions like “we decided…” and tasks like “Sarah will… by Friday” are picked up automatically.</p>
+        <div class="examples">
+          <button class="chip" data-ex="0" type="button">Example: website discovery call</button>
+          <button class="chip" data-ex="1" type="button">Example: marketing agency call</button>
+        </div>
+        <label class="flabel" for="transcript">Transcript or call notes</label>
+        <textarea id="transcript" placeholder="Alex: Thanks for joining, Sarah.&#10;Sarah: Our current site is slow on mobile.&#10;Alex: We decided to rebuild the homepage first. I will send the sitemap by Friday."></textarea>
+        <button class="btn btn-primary" id="parseBtn" type="button">Extract decisions &amp; draft email →</button>
+        <p class="parse-note" id="parseNote" role="status"></p>
+      </section>
+
+      <section class="card" aria-label="Step 2 extraction">
+        <span class="step-tag"><span class="n">2</span> What was agreed</span>
+        <h2>Key points, decisions, owners</h2>
+        <p class="hint">Remove anything the parser got wrong with ✕ — the email draft updates to match.</p>
+
+        <h3>Key points <span class="count" id="sumCount">0</span></h3>
+        <ul class="clean" id="summaryList"></ul>
+
+        <h3>Decisions <span class="count" id="decCount">0</span></h3>
+        <ul class="clean decisions" id="decisionList"></ul>
+
+        <h3>Action items <span class="count" id="actCount">0</span></h3>
+        <div id="actionList"></div>
+      </section>
+    </div>
+
+    <div class="col-output">
+      <section class="card" aria-label="Step 3 email draft">
+        <span class="step-tag"><span class="n">3</span> Follow-up email</span>
+        <h2>A polite draft, ready to edit</h2>
+        <p class="hint">Your name and your client’s name shape the greeting and sign-off. Edit freely — your edits are kept until you regenerate.</p>
+        <div class="fields">
+          <div><label class="flabel" for="sender">Your name (sender)</label><input type="text" id="sender" value="Alex Morgan"></div>
+          <div><label class="flabel" for="client">Client name</label><input type="text" id="client" value="Sarah Chen"></div>
+        </div>
+        <label class="flabel" for="draft" style="margin-top:14px">Email draft</label>
+        <textarea id="draft"></textarea>
+        <p class="draft-note" id="draftNote" role="status"></p>
+        <div class="actions">
+          <button class="btn btn-coral" id="copyBtn" type="button">Copy email</button>
+          <button class="btn btn-ghost" id="downloadBtn" type="button">Download .txt</button>
+        </div>
+        <button class="btn btn-ghost regen" id="regenBtn" type="button">↻ Regenerate draft from extraction</button>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  <div class="foot-card">
+    <b>Limits of this prototype:</b> a simple rule-based parser in the browser (not a language model), so unusual phrasing can be missed — always read the draft before sending. It does not record or transcribe calls, store anything, or send email. Next step after validation: real transcription, accounts, and one-click sending from your own mailbox. “FollowUpPolite AI” is a working title — a brand/trademark clash check is required before any launch.
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const EXAMPLES = [
+  {
+    sender: "Alex Morgan", client: "Sarah Chen",
+    text: [
+      "Alex: Thanks for joining, Sarah. Tell me about the new website.",
+      "Sarah: Our current site is slow on mobile, and most enquiries still come from referrals. We need a clearer services page and an online booking form.",
+      "Alex: We decided to rebuild the homepage and services page first, and launch in two phases.",
+      "Sarah: Agreed, let's go with the two-phase launch so the booking form can follow.",
+      "Alex: I will send the sitemap and a fixed quote by Friday.",
+      "Sarah: Sarah will share the brand photos and current logo files by Wednesday.",
+      "Alex: Action: Priya to draft the homepage copy by next Monday.",
+      "Sarah: We also agreed the budget ceiling is USD 4,500 for phase one.",
+      "Alex: Next, we will hold a 30-minute review call once the sitemap is ready."
+    ].join("\n")
+  },
+  {
+    sender: "Maya Patel", client: "Daniel Brooks",
+    text: [
+      "Maya: Thanks, Daniel. Your ads are bringing clicks, but the landing page conversion rate is only 1.2 percent.",
+      "Daniel: We need more qualified demo bookings, not just traffic. Our sales team can follow up within one business day.",
+      "Maya: We agreed to pause the broad keyword campaign and shift budget to the high-intent search terms.",
+      "Daniel: Let's go with a new landing page headline focused on demo bookings.",
+      "Maya: I will send the revised campaign structure by Thursday.",
+      "Daniel: Daniel will approve the new ad copy by Friday morning.",
+      "Maya: Action: Tom to set up conversion tracking by next Tuesday.",
+      "Daniel: We decided the monthly test budget stays at USD 2,000 for the first month.",
+      "Maya: We will review the first results together in two weeks."
+    ].join("\n")
+  }
+];
+
+let state = { summary: [], decisions: [], actions: [] };
+let draftDirty = false;
+
+const $ = id => document.getElementById(id);
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const firstName = n => (n || "").trim().split(/\s+/)[0] || "";
+
+const DECISION_RE = /\b(decided|agreed|let'?s go with|we'?ll go with|we will go with|confirmed that|settled on)\b/i;
+const DUE_RE = /\b(by\s+(?:next\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|tonight|end of (?:the )?(?:day|week|month)|(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}|\d{1,2}\s+(?:january|february|march|april|may|june|july|august|september|october|november|december))(?:\s+(?:morning|afternoon|evening))?|within\s+(?:one|two|three|\d+)\s+(?:business\s+)?(?:days?|weeks?)|in\s+(?:one|two|three|\d+)\s+(?:days?|weeks?))\b/i;
+const NOT_OWNER = /^(we|it|this|that|there|they|he|she|the|our|next|thanks|agreed)$/i;
+
+function splitSentences(text){
+  // Returns [{speaker, sentence}]
+  const out = [];
+  text.split(/\n+/).forEach(line => {
+    let speaker = "", body = line.trim();
+    const m = body.match(/^([A-Z][a-z]+(?:\s[A-Z][a-z]+)?):\s*(.+)$/);
+    if (m){ speaker = firstName(m[1]); body = m[2]; }
+    body.split(/(?<=[.!?])\s+/).forEach(s => {
+      s = s.trim().replace(/[.!?]+$/, "");
+      if (s) out.push({ speaker, sentence: s });
+    });
+  });
+  return out;
+}
+
+function extractDue(task){
+  const m = task.match(DUE_RE);
+  if (!m) return { task, due: "" };
+  const due = cap(m[1].replace(/\s+/g, " "));
+  const clean = task.replace(m[0], "").replace(/\s{2,}/g, " ").replace(/[\s,]+$/, "").trim();
+  return { task: clean, due };
+}
+
+function cleanDecision(s){
+  let t = s
+    .replace(/^agreed,?\s*/i, "")
+    .replace(/^we (?:also )?(?:decided|agreed)(?: that)?\s*/i, "")
+    .replace(/^let'?s go with\s*/i, "")
+    .replace(/^we'?ll go with\s*/i, "")
+    .replace(/^we will go with\s*/i, "")
+    .replace(/^to\s+/i, "")
+    .trim();
+  return cap(t);
+}
+
+function parseTranscript(text){
+  const sentences = splitSentences(text);
+  const decisions = [], actions = [], rest = [];
+  const senderFirst = firstName($("sender").value) || "Me";
+
+  sentences.forEach(({ speaker, sentence }) => {
+    const s = sentence.trim();
+    let m;
+    // Action: Name to ...
+    if ((m = s.match(/^action:\s*([A-Z][a-z]+)\s+to\s+(.+)$/i))){
+      const d = extractDue(m[2].trim());
+      actions.push({ owner: cap(m[1].toLowerCase()), task: cap(d.task), due: d.due });
+      return;
+    }
+    if (DECISION_RE.test(s)){
+      const d = cleanDecision(s);
+      if (d && !decisions.some(x => x.toLowerCase() === d.toLowerCase())) decisions.push(d);
+      return;
+    }
+    // Name will ...
+    if ((m = s.match(/^([A-Z][a-z]+)\s+will\s+(.+)$/)) && !NOT_OWNER.test(m[1])){
+      const d = extractDue(m[2].trim());
+      actions.push({ owner: m[1], task: cap(d.task), due: d.due });
+      return;
+    }
+    // I'll / I will ... (owner = speaker, else sender)
+    if ((m = s.match(/^I(?:'ll|\s+will)\s+(.+)$/))){
+      const d = extractDue(m[1].trim());
+      actions.push({ owner: speaker || senderFirst, task: cap(d.task), due: d.due });
+      return;
+    }
+    // Name to ... (bare assignment, e.g. "Priya to send the deck by Friday")
+    if ((m = s.match(/^([A-Z][a-z]+)\s+to\s+(.+)$/)) && !NOT_OWNER.test(m[1]) && DUE_RE.test(s)){
+      const d = extractDue(m[2].trim());
+      actions.push({ owner: m[1], task: cap(d.task), due: d.due });
+      return;
+    }
+    rest.push(s);
+  });
+
+  // Key points: substantive non-greeting sentences, keyword-scored, original order, max 4
+  const KEY = /\b(need|needs|currently|current|goal|problem|most|only|conversion|budget|enquiries|traffic|bookings|slow|referrals|follow up|next|review)\b/i;
+  const scored = rest
+    .filter(s => s.length >= 25 && !/^(thanks|thank you|hi|hello|great|perfect|sounds good|tell me|walk me|let me)\b/i.test(s))
+    .map((s, i) => ({ s, i, score: (KEY.test(s) ? 2 : 0) + Math.min(s.length / 80, 1) }));
+  const summary = scored.slice().sort((a, b) => b.score - a.score).slice(0, 4)
+    .sort((a, b) => a.i - b.i).map(x => cap(x.s));
+  return { summary, decisions, actions };
+}
+
+function renderExtraction(){
+  $("sumCount").textContent = state.summary.length;
+  $("decCount").textContent = state.decisions.length;
+  $("actCount").textContent = state.actions.length;
+
+  const fill = (el, items, kind) => {
+    el.innerHTML = "";
+    if (!items.length){ el.innerHTML = '<li class="empty" style="padding-left:14px">Nothing found yet — paste a transcript and extract.</li>'; return; }
+    items.forEach((item, i) => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      const b = document.createElement("button");
+      b.className = "del"; b.type = "button"; b.textContent = "✕"; b.setAttribute("aria-label", "Remove item");
+      b.addEventListener("click", () => { state[kind].splice(i, 1); renderExtraction(); maybeRegen(); });
+      li.appendChild(b); el.appendChild(li);
+    });
+  };
+  fill($("summaryList"), state.summary, "summary");
+  fill($("decisionList"), state.decisions, "decisions");
+
+  const box = $("actionList"); box.innerHTML = "";
+  if (!state.actions.length){
+    box.innerHTML = '<p class="empty">No action items found. Try phrasing like “Sarah will send the files by Friday.”</p>';
+  }
+  state.actions.forEach((a, i) => {
+    const div = document.createElement("div"); div.className = "action-row";
+    const task = document.createElement("div"); task.className = "action-task"; task.textContent = a.task;
+    const meta = document.createElement("div"); meta.className = "action-meta";
+    const owner = document.createElement("span"); owner.className = "pill owner"; owner.textContent = a.owner;
+    const due = document.createElement("span");
+    due.className = "pill " + (a.due ? "due" : "nodue");
+    due.textContent = a.due || "No deadline mentioned";
+    meta.append(owner, due);
+    const b = document.createElement("button");
+    b.className = "del"; b.type = "button"; b.textContent = "✕"; b.setAttribute("aria-label", "Remove action item");
+    b.addEventListener("click", () => { state.actions.splice(i, 1); renderExtraction(); maybeRegen(); });
+    div.append(task, meta, b); box.appendChild(div);
+  });
+}
+
+function lowerFirst(s){ return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+
+function buildDraft(){
+  const sender = $("sender").value.trim() || "Your name";
+  const client = $("client").value.trim();
+  const clientFirst = firstName(client) || "there";
+  const senderFirst = firstName(sender);
+  const topic = state.decisions.length ? lowerFirst(state.decisions[0]) : "our call today";
+  const lines = [];
+  lines.push("Subject: Following up on our call — next steps");
+  lines.push("");
+  lines.push("Hi " + clientFirst + ",");
+  lines.push("");
+  lines.push("Thank you for your time today — I really enjoyed speaking with you. I wanted to recap what we discussed while it is still fresh, so we are fully aligned on the next steps.");
+  if (state.summary.length){
+    lines.push("");
+    lines.push("A few key points from our conversation:");
+    state.summary.forEach(p => lines.push("• " + p + "."));
+  }
+  if (state.decisions.length){
+    lines.push("");
+    lines.push("What we decided:");
+    state.decisions.forEach(d => lines.push("• " + cap(d) + "."));
+  }
+  if (state.actions.length){
+    lines.push("");
+    lines.push("Next steps:");
+    state.actions.forEach(a => {
+      const who = a.owner === senderFirst ? "I" : a.owner;
+      const verb = who === "I" ? "will" : "will";
+      lines.push("• " + who + " " + verb + " " + lowerFirst(a.task) + (a.due ? " (" + lowerFirst(a.due) + ")" : "") + ".");
+    });
+  }
+  lines.push("");
+  lines.push("Please let me know if I have missed anything, or if you would like to adjust any of the above — I am happy to adapt. Otherwise, I will get started right away and keep you posted on progress.");
+  lines.push("");
+  lines.push("Thanks again, " + clientFirst + ". Looking forward to working with you.");
+  lines.push("");
+  lines.push("Warm regards,");
+  lines.push(sender);
+  return lines.join("\n");
+}
+
+function maybeRegen(){
+  if (draftDirty){
+    $("draftNote").textContent = "You edited this draft, so it was left as-is. Use “Regenerate” to rebuild it from the extraction.";
+    return;
+  }
+  $("draft").value = buildDraft();
+  $("draftNote").textContent = "";
+}
+
+function runParse(){
+  const text = $("transcript").value.trim();
+  if (!text){ $("parseNote").textContent = "The transcript is empty — paste your notes or click an example first."; return; }
+  state = parseTranscript(text);
+  renderExtraction();
+  draftDirty = false;
+  $("draft").value = buildDraft();
+  $("draftNote").textContent = "";
+  $("parseNote").textContent = "Found " + state.summary.length + " key point(s), " + state.decisions.length +
+    " decision(s) and " + state.actions.length + " action item(s). Check the owners and deadlines, then polish the draft.";
+}
+
+function toast(msg){
+  const el = $("toast"); el.textContent = msg; el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+document.querySelectorAll(".chip").forEach(ch => ch.addEventListener("click", () => {
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  ch.classList.add("active");
+  const ex = EXAMPLES[parseInt(ch.dataset.ex, 10)];
+  $("transcript").value = ex.text;
+  $("sender").value = ex.sender;
+  $("client").value = ex.client;
+  runParse();
+}));
+$("parseBtn").addEventListener("click", runParse);
+$("draft").addEventListener("input", () => { draftDirty = true; });
+$("regenBtn").addEventListener("click", () => {
+  draftDirty = false;
+  $("draft").value = buildDraft();
+  $("draftNote").textContent = "Draft regenerated from the current extraction and names.";
+  toast("Draft regenerated.");
+});
+["sender", "client"].forEach(id => $(id).addEventListener("input", maybeRegen));
+$("copyBtn").addEventListener("click", async () => {
+  const text = $("draft").value;
+  try { await navigator.clipboard.writeText(text); toast("Email copied — paste it into your mail app."); }
+  catch (e){
+    const ta = document.createElement("textarea"); ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    ta.remove();
+    toast(ok ? "Email copied — paste it into your mail app." : "Copy was blocked — select the draft text and copy manually.");
+  }
+});
+$("downloadBtn").addEventListener("click", () => {
+  const blob = new Blob([$("draft").value], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "follow-up-email.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast("follow-up-email.txt downloaded.");
+});
+
+// Load the first example so the page immediately shows real output.
+$("transcript").value = EXAMPLES[0].text;
+document.querySelector('.chip[data-ex="0"]').classList.add("active");
+runParse();
+</script>
+</body>
+</html>
